@@ -62,7 +62,7 @@ export function TentangClient() {
                 full-stack yang siap deploy. Kurikulum disesuaikan dengan kebutuhan industri 4.0.
               </p>
               <p>
-                Kelas ini memiliki 10 siswa aktif yang terbagi dalam beberapa tim project untuk
+                Kelas ini memiliki 36 siswa aktif yang terbagi dalam beberapa tim project untuk
                 mengerjakan tugas kelompok dan proyek akhir.
               </p>
             </div>
@@ -128,13 +128,9 @@ export function TentangClient() {
             <h3 className="font-semibold text-text-primary">Informasi Kelas</h3>
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               <dt className="text-text-secondary">Wali Kelas</dt>
-              <dd className="text-text-primary font-medium">Bpk. Ahmad Fauzi, S.Kom</dd>
+              <dd className="text-text-primary font-medium">Bu Duma</dd>
               <dt className="text-text-secondary">Jumlah Siswa</dt>
-              <dd className="text-text-primary font-medium">10 Siswa</dd>
-              <dt className="text-text-secondary">Ruang Kelas</dt>
-              <dd className="text-text-primary font-medium">Lab Komputer 2</dd>
-              <dt className="text-text-secondary">Jam Pelajaran</dt>
-              <dd className="text-text-primary font-medium">Senin - Jumat, 07:00 - 13:30</dd>
+              <dd className="text-text-primary font-medium">36 Siswa</dd>
             </dl>
           </CardContent>
         </Card>

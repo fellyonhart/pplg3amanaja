@@ -7,9 +7,10 @@ import { Users, UserCheck, FileText, Wallet, Megaphone, Calendar, Shield } from 
 import { cn } from "@/lib/utils";
 
 const pengurus = [
-  { role: "Ketua Kelas", name: "Ahmad Fauzi", desc: "Koordinasi seluruh kegiatan kelas, mewakili kelas di forum OSIS", icon: UserCheck, color: "bg-primary-light text-primary" },
-  { role: "Wakil Ketua", name: "Siti Nurhaliza", desc: "Membantu ketua, menggantikan ketua saat berhalangan, koordinator acara", icon: Users, color: "bg-secondary-light text-secondary" },
-  { role: "Sekretaris", name: "Budi Santoso", desc: "Mencatat hasil rapat, mengelola administrasi kelas, surat-menyurat", icon: FileText, color: "bg-amber-100 text-amber-700" },
+  { role: "Ketua Kelas", name: "Muhammad Azka Nazhir Ramadhan", desc: "Koordinasi seluruh kegiatan kelas, mewakili kelas di forum OSIS", icon: UserCheck, color: "bg-primary-light text-primary" },
+  { role: "Wakil Ketua", name: "Siti Hazhira Putri", desc: "Membantu ketua, menggantikan ketua saat berhalangan, koordinator acara", icon: Users, color: "bg-secondary-light text-secondary" },
+  { role: "Sekretaris", name: "Raysha Putri Kirana", desc: "Mencatat hasil rapat, mengelola administrasi kelas, surat-menyurat", icon: FileText, color: "bg-amber-100 text-amber-700" },
+  { role: "Sekretaris", name: "Muhamad Frasya Raffadila", desc: "Mencatat hasil rapat, mengelola administrasi kelas, surat-menyurat", icon: FileText, color: "bg-amber-100 text-amber-700" },
   { role: "Bendahara", name: "Dewi Sartika", desc: "Mengelola keuangan kelas, infaq, dana kegiatan, laporan keuangan bulanan", icon: Wallet, color: "bg-green-100 text-green-700" },
   { role: "Ketua Acara", name: "Eko Prasetyo", desc: "Merencanakan dan mengkoordinasikan seluruh kegiatan kelas (studi banding, wisuda, dll)", icon: Calendar, color: "bg-purple-100 text-purple-700" },
   { role: "Ketua Keamanan", name: "Fitri Handayani", desc: "Menjaga keamanan dan ketertiban kelas, absensi, fasilitas ruang kelas", icon: Shield, color: "bg-red-100 text-red-700" },

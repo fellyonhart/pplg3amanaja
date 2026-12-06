@@ -2,6 +2,31 @@
 
 Entri terbaru di paling atas.
 
+## [2026-12-06 16:58] — Perbaiki Informasi Kelas & pengurus struktur (data asli)
+
+**Permintaan user:** Kartu "Informasi Kelas" tidak sesuai data — Wali Kelas jadi Bu Duma, hapus Ruang Kelas & Jam Pelajaran, jumlah siswa disesuaikan; struktur: ketua absen 13, wakil absen 28 (koreksi user dari "38"), sekretaris dua orang (absen 24 & 11).
+
+**Perubahan:**
+- Diubah: `src/app/tentang/TentangClient.tsx` — Wali Kelas "Bpk. Ahmad Fauzi, S.Kom" → "Bu Duma"; Jumlah Siswa "10 Siswa" → "36 Siswa" (jumlah asli di DB); paragraf Profil "10 siswa aktif" → "36 siswa aktif"; **dihapus** baris Ruang Kelas (Lab Komputer 2) dan Jam Pelajaran (Senin-Jumat, 07:00-13:30)
+- Diubah: `src/app/struktur/StrukturClient.tsx` — Ketua Kelas "Ahmad Fauzi" → "Muhammad Azka Nazhir Ramadhan" (absen 13); Wakil Ketua "Siti Nurhaliza" → "Siti Hazhira Putri" (absen 28); Sekretaris "Budi Santoso" → "Raysha Putri Kirana" (absen 24) + kartu Sekretaris kedua "Muhamad Frasya Raffadila" (absen 11)
+- Diubah: `CHANGELOG.md` — entri ini
+
+**Alasan teknis:** Nama diambil dari query nyata ke Supabase (SELECT absen+nama saja; NISN/telepon/email tidak dicetak). Absen 38 tidak ada (DB: absen 1–36 lengkap, 36 siswa) → user mengoreksi jadi 28. Halaman struktur masih hardcode di komponen (tidak ada resource admin `struktur` maupun model Prisma untuk itu, berbeda dengan klaim Bagian 0 AGENTS.md) → perubahan dilakukan di array `pengurus`, bukan lewat admin.
+
+**Verifikasi:**
+- Build: ✅ `npm run build` exit 0
+- Lint: ✅ `npm run lint` exit 0; `npx tsc --noEmit` exit 0
+- Test: ⚠️ tidak ada test (tidak ada script `test`)
+- Uji manual: dev server → `/tentang` mengandung "Bu Duma", "36 Siswa", "36 siswa aktif", dan **0** kemunculan "Ahmad Fauzi"/"Lab Komputer"/"Jam Pelajaran"/"10 siswa aktif"; `/struktur` mengandung ke-4 nama baru, kartu "Sekretaris" **2×**, **0** "Siti Nurhaliza"/"Budi Santoso"
+- Cek efisiensi: tanpa dependency baru; perubahan murni teks data; query DB satu kali (read-only)
+
+**Dampak/risiko:** Perubahan data Supabase: **tidak ada** (hanya SELECT). 6 nama pengurus lain (Bendahara dkk.) tetap nama contoh lama — tidak disentuh karena di luar permintaan. Belum di-commit (menunggu instruksi user).
+
+**Belum terverifikasi / tindak lanjut:**
+- Tampilan visual di browser sungguhan (tool Playwright menunggu `/reload`)
+- Foto Bu Duma di halaman struktur — user: "nanti ... bakal ditambahin foto" (belum ada permintaan sekarang)
+- Belum deploy ke Vercel (produksi masih menampilkan data lama)
+
 ## [2026-12-06 16:35] — Hapus 49 JPG asli + folder junk build
 
 **Permintaan user:** Hapus folder junk `pplgx1-portal/` dan hapus 49 JPG asli (setelah ter-commit, sesuai rencana).
