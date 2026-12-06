@@ -17,6 +17,7 @@ import {
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import { useJadwalNotif } from "@/lib/use-jadwal-notif";
+import { hasAdminDashboardAccess } from "@/lib/admin-access";
 
 const links = [
   { name: "Dashboard", href: "/dashboard" },
@@ -80,7 +81,7 @@ export function TopNav() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [clock, setClock] = useState<string | null>(null);
   const { notif, error: notifError } = useJadwalNotif();
-  const isAdmin = session?.user?.role === "ADMIN";
+  const canAccessAdmin = session?.user ? hasAdminDashboardAccess(session.user) : false;
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", isDark);
@@ -343,7 +344,7 @@ export function TopNav() {
                 </Link>
               ))}
 
-              {isAdmin && (
+              {canAccessAdmin && (
                 <div className="mt-1 border-t border-border pt-1">
                   <Link
                     href="/admin"

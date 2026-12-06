@@ -7,13 +7,13 @@ export const dynamic = "force-dynamic";
 type Context = { params: Promise<{ resource: string; id: string }> };
 
 export async function PATCH(request: Request, { params }: Context) {
-  const session = await getAdminSession();
+  const { resource, id } = await params;
+  const session = await getAdminSession(resource);
   if (!session) {
-    return NextResponse.json({ error: "Hanya admin yang boleh mengakses ini." }, { status: 403 });
+    return NextResponse.json({ error: "Akses ke bagian ini tidak diizinkan." }, { status: 403 });
   }
 
   try {
-    const { resource, id } = await params;
     const body: unknown = await request.json().catch(() => null);
     await updateRecord(resource, id, body, session.user.id);
     return NextResponse.json({ ok: true });
@@ -23,13 +23,13 @@ export async function PATCH(request: Request, { params }: Context) {
 }
 
 export async function DELETE(_request: Request, { params }: Context) {
-  const session = await getAdminSession();
+  const { resource, id } = await params;
+  const session = await getAdminSession(resource);
   if (!session) {
-    return NextResponse.json({ error: "Hanya admin yang boleh mengakses ini." }, { status: 403 });
+    return NextResponse.json({ error: "Akses ke bagian ini tidak diizinkan." }, { status: 403 });
   }
 
   try {
-    const { resource, id } = await params;
     await deleteRecord(resource, id, session.user.id);
     return NextResponse.json({ ok: true });
   } catch (error) {

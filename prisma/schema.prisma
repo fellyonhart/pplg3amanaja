@@ -31,13 +31,15 @@ enum ScheduleTerm {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  name         String
-  role         Role     @default(SISWA)
-  createdAt    DateTime @default(now())
-  student      Student?
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  name          String
+  role          Role     @default(SISWA)
+  adminAccess   Boolean  @default(false)
+  permissions   String[] @default([])
+  createdAt     DateTime @default(now())
+  student       Student?
 }
 
 model Student {

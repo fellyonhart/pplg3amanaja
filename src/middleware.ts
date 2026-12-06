@@ -1,13 +1,9 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 
-// Semua halaman terbuka untuk pengunjung. Hanya /admin yang butuh login sebagai ADMIN.
-// API admin (/api/admin/*) dicek role-nya langsung di route handler.
+// Login diwajibkan di /admin; izin per bagian diperiksa ulang di server page/API.
 export default withAuth(
-  function middleware(req) {
-    if (req.nextauth.token?.role !== "ADMIN") {
-      return NextResponse.redirect(new URL("/", req.url));
-    }
+  function middleware() {
     return NextResponse.next();
   },
   {

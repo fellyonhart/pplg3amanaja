@@ -9,6 +9,7 @@ import { Modal, ConfirmModal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Form";
 import { cn } from "@/lib/utils";
+import { DELEGABLE_ADMIN_RESOURCE_SLUGS } from "@/lib/admin-access";
 import { ADMIN_RESOURCES, type AdminField, type AdminResource } from "@/lib/admin-resources";
 
 type Row = { id: string } & Record<string, unknown>;
@@ -43,6 +44,9 @@ function initialForm(resource: AdminResource, row: Row | null) {
     }
     const value = row[field.key];
     if (field.type === "password" || value === null || value === undefined) form[field.key] = "";
+    else if (field.type === "permissions" && Array.isArray(value)) {
+      form[field.key] = value.filter((permission): permission is string => typeof permission === "string").join(",");
+    }
     else if (field.type === "date") form[field.key] = String(value).slice(0, 10);
     else form[field.key] = String(value);
   }
@@ -53,6 +57,10 @@ function formatValue(field: AdminField, value: unknown) {
   if (value === null || value === undefined || value === "") return "—";
   if (field.type === "date") {
     return new Date(String(value)).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+  }
+  if (field.type === "permissions" && Array.isArray(value)) {
+    const labels = value.map((slug) => ADMIN_RESOURCES.find((resource) => resource.slug === slug)?.label ?? String(slug));
+    return labels.length > 0 ? labels.join(", ") : "Tidak ada";
   }
   if (field.key === "amount") return `Rp ${Number(value).toLocaleString("id-ID")}`;
   if (field.type === "select") {
@@ -146,8 +154,17 @@ function GenderCell({
   );
 }
 
-export function AdminClient({ initialTab }: { initialTab?: string }) {
-  const startSlug = ADMIN_RESOURCES.some((r) => r.slug === initialTab) ? (initialTab as string) : "siswa";
+export function AdminClient({
+  initialTab,
+  allowedResourceSlugs,
+}: {
+  initialTab?: string;
+  allowedResourceSlugs: string[];
+}) {
+  const visibleResources = ADMIN_RESOURCES.filter((resource) => allowedResourceSlugs.includes(resource.slug));
+  const startSlug = visibleResources.some((resource) => resource.slug === initialTab)
+    ? initialTab!
+    : visibleResources[0].slug;
 
   const [slug, setSlug] = useState(startSlug);
   const [rows, setRows] = useState<Row[]>([]);
@@ -165,7 +182,7 @@ export function AdminClient({ initialTab }: { initialTab?: string }) {
   const [deleting, setDeleting] = useState<Row | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const resource = ADMIN_RESOURCES.find((r) => r.slug === slug) ?? ADMIN_RESOURCES[0];
+  const resource = visibleResources.find((r) => r.slug === slug) ?? visibleResources[0];
 
   useEffect(() => {
     let cancelled = false;
@@ -219,10 +236,16 @@ export function AdminClient({ initialTab }: { initialTab?: string }) {
     setSaving(true);
     setFormError("");
     try {
+      const payload: Record<string, unknown> = { ...form };
+      if (resource.slug === "akun") {
+        payload.permissions = (form.permissions ?? "")
+          .split(",")
+          .filter((permission) => DELEGABLE_ADMIN_RESOURCE_SLUGS.includes(permission));
+      }
       if (editing === "new") {
-        await request(`/api/admin/${slug}`, "POST", form);
+        await request(`/api/admin/${slug}`, "POST", payload);
       } else {
-        await request(`/api/admin/${slug}/${editing.id}`, "PATCH", form);
+        await request(`/api/admin/${slug}/${editing.id}`, "PATCH", payload);
       }
       setEditing(null);
       setNotice({ type: "ok", text: "Tersimpan." });
@@ -336,7 +359,7 @@ export function AdminClient({ initialTab }: { initialTab?: string }) {
 
       <div className="overflow-x-auto pb-1">
         <div className="flex min-w-max gap-1 rounded-xl border border-border bg-surface p-1" role="tablist" aria-label="Data">
-          {ADMIN_RESOURCES.map((item) => (
+          {visibleResources.map((item) => (
             <button
               key={item.slug}
               type="button"
@@ -467,7 +490,42 @@ export function AdminClient({ initialTab }: { initialTab?: string }) {
 
               return (
                 <div key={field.key} className={wide ? "sm:col-span-2" : undefined}>
-                  {field.type === "textarea" ? (
+                  {field.type === "permissions" ? (
+                    <fieldset className="space-y-3 rounded-xl border border-border p-4 sm:col-span-2">
+                      <legend className="px-1 text-sm font-medium text-text-primary">{field.label}</legend>
+                      <p className="text-xs text-text-secondary">{field.help}</p>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {ADMIN_RESOURCES.filter((item) =>
+                          DELEGABLE_ADMIN_RESOURCE_SLUGS.includes(item.slug)
+                        ).map((item) => {
+                          const selectedPermissions = (form.permissions ?? "").split(",").filter(Boolean);
+                          return (
+                            <label key={item.slug} className="flex items-center gap-2 text-sm text-text-primary">
+                              <input
+                                type="checkbox"
+                                checked={selectedPermissions.includes(item.slug)}
+                                disabled={form.adminAccess !== "true"}
+                                onChange={(event) => {
+                                  const next = new Set(selectedPermissions);
+                                  if (event.target.checked) next.add(item.slug);
+                                  else next.delete(item.slug);
+                                  setForm((previous) => ({
+                                    ...previous,
+                                    permissions: [...next].join(","),
+                                  }));
+                                }}
+                                className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                              />
+                              {item.label}
+                            </label>
+                          );
+                        })}
+                      </div>
+                      {form.adminAccess !== "true" && (
+                        <p className="text-xs text-text-muted">Aktifkan Akses Admin untuk memilih bagian.</p>
+                      )}
+                    </fieldset>
+                  ) : field.type === "textarea" ? (
                     <Textarea {...common} value={form[field.key] ?? ""} onChange={(e) => set(e.target.value)} />
                   ) : field.type === "select" ? (
                     <Select

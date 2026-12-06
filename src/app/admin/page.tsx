@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { getAccessibleAdminResources } from "@/lib/admin-access";
+import { getCurrentAdminSession } from "@/lib/auth";
 import { AdminClient } from "./AdminClient";
 
 export const dynamic = "force-dynamic";
@@ -11,15 +11,16 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
-  const session = await getServerSession(authOptions);
+  const session = await getCurrentAdminSession();
   if (!session) redirect("/login?callbackUrl=/admin");
 
-  if (session.user.role !== "ADMIN") {
+  const accessibleResources = getAccessibleAdminResources(session.user);
+  if (accessibleResources.length === 0) {
     return (
       <AppLayout>
         <div className="mx-auto max-w-md rounded-2xl border border-border bg-surface p-8 text-center">
-          <h1 className="text-xl font-bold text-text-primary">Khusus admin</h1>
-          <p className="mt-2 text-text-secondary">Akunmu tidak punya akses ke Dashboard Admin.</p>
+          <h1 className="text-xl font-bold text-text-primary">Akses belum diberikan</h1>
+          <p className="mt-2 text-text-secondary">Admin utama belum memberikan akses kelola bagian untuk akunmu.</p>
         </div>
       </AppLayout>
     );
@@ -29,7 +30,10 @@ export default async function AdminPage({
 
   return (
     <AppLayout>
-      <AdminClient initialTab={tab} />
+      <AdminClient
+        initialTab={tab}
+        allowedResourceSlugs={accessibleResources.map((resource) => resource.slug)}
+      />
     </AppLayout>
   );
 }

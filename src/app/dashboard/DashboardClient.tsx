@@ -17,12 +17,17 @@ import {
 import Image from "next/image";
 import { ChevronRight, Calendar, Users, Images, ClipboardList, CheckCircle, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { hasAdminDashboardAccess } from "@/lib/admin-access";
 
 interface DashboardClientProps {
   session?: {
     user: {
       name?: string | null;
       role: string;
+      email?: string | null;
+      isMasterAdmin?: boolean;
+      adminAccess?: boolean;
+      permissions?: string[];
     };
   } | null;
 }
@@ -46,7 +51,6 @@ export function DashboardClient({ session: sessionProp }: DashboardClientProps) 
   const { data: liveSession } = useSession();
   const session = sessionProp ?? liveSession;
   const userName = session?.user?.name || "Pengunjung";
-  const userRole = session?.user?.role;
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [recentTasks, setRecentTasks] = useState<RecentTask[]>([]);
   const [loading, setLoading] = useState(true);
@@ -100,7 +104,8 @@ export function DashboardClient({ session: sessionProp }: DashboardClientProps) 
     ...allQuickLinks,
   ];
 
-  const quickLinks = userRole === "ADMIN" ? adminQuickLinks : allQuickLinks;
+  const quickLinks =
+    session?.user && hasAdminDashboardAccess(session.user) ? adminQuickLinks : allQuickLinks;
 
   if (loading) {
     return (

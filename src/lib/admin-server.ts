@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { resolveGender } from "@/lib/gender";
+import { DELEGABLE_ADMIN_RESOURCE_SLUGS } from "@/lib/admin-access";
+import { isMasterAdminEmail } from "@/lib/admin-master";
 
 /* -------------------------------------------------------------------------- */
 /* Errors                                                                     */
@@ -131,6 +133,26 @@ const oneOf =
     if (!allowed.includes(s)) throw new HttpError(400, `${label} tidak valid.`);
     return s;
   };
+
+const bool: Parser = (value) => {
+  const s = asTrimmedString(value).toLowerCase();
+  if (s === "" ) return false;
+  if (s === "true" || s === "1" || s === "ya") return true;
+  if (s === "false" || s === "0" || s === "tidak") return false;
+  throw new HttpError(400, "Nilai boolean tidak valid.");
+};
+
+const permissions: Parser = (value) => {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) throw new HttpError(400, "Daftar bagian admin tidak valid.");
+
+  const allowed = new Set(DELEGABLE_ADMIN_RESOURCE_SLUGS);
+  const values = value.filter((permission): permission is string => typeof permission === "string");
+  if (values.length !== value.length || values.some((permission) => !allowed.has(permission))) {
+    throw new HttpError(400, "Daftar bagian admin tidak valid.");
+  }
+  return [...new Set(values)];
+};
 
 const password: Parser = (value, mode) => {
   const s = typeof value === "string" ? value : "";
@@ -282,21 +304,55 @@ const SPECS: Record<string, ResourceSpec> = {
       name: text("Nama", true),
       email: email("Email", true),
       role: oneOf("Peran", ["ADMIN", "GURU", "SISWA"]),
+      adminAccess: bool,
+      permissions,
       password,
     },
     list: () =>
       prisma.user.findMany({
         orderBy: { createdAt: "desc" },
-        select: { id: true, name: true, email: true, role: true, createdAt: true },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          adminAccess: true,
+          permissions: true,
+          createdAt: true,
+        },
       }),
     async prepare(_mode, data) {
       const { password: plain, ...rest } = data;
+      const accessData = {
+        ...rest,
+        permissions: rest.adminAccess === true ? rest.permissions : [],
+      };
       if (typeof plain === "string" && plain !== "") {
-        return { ...rest, passwordHash: await bcrypt.hash(plain, 10) };
+        return { ...accessData, passwordHash: await bcrypt.hash(plain, 10) };
       }
-      return rest;
+      return accessData;
     },
     async beforeUpdate(id, data, actorId) {
+      const target = await prisma.user.findUnique({
+        where: { id },
+        select: { email: true, role: true, adminAccess: true, permissions: true },
+      });
+      if (target && isMasterAdminEmail(target.email)) {
+        const requestedPermissions = Array.isArray(data.permissions)
+          ? data.permissions.filter((permission): permission is string => typeof permission === "string")
+          : null;
+        const permissionsChanged = requestedPermissions !== null &&
+          (requestedPermissions.length !== target.permissions.length ||
+            target.permissions.some((permission) => !requestedPermissions.includes(permission)));
+        const masterAccessChanged =
+          ("email" in data && String(data.email).trim().toLowerCase() !== target.email.toLowerCase()) ||
+          ("role" in data && data.role !== target.role) ||
+          ("adminAccess" in data && data.adminAccess !== target.adminAccess) ||
+          permissionsChanged;
+        if (masterAccessChanged) {
+          throw new HttpError(400, "Email dan hak akses admin utama tidak dapat diubah.");
+        }
+      }
       if (id === actorId && "role" in data && data.role !== "ADMIN") {
         throw new HttpError(400, "Kamu tidak bisa menurunkan peran akunmu sendiri.");
       }

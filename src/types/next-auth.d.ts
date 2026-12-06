@@ -4,6 +4,9 @@ import { Role } from "@prisma/client";
 declare module "next-auth" {
   interface User {
     role: Role;
+    isMasterAdmin: boolean;
+    adminAccess: boolean;
+    permissions: string[];
   }
 
   interface Session {
@@ -13,6 +16,9 @@ declare module "next-auth" {
       email?: string | null;
       image?: string | null;
       role: Role;
+      isMasterAdmin: boolean;
+      adminAccess: boolean;
+      permissions: string[];
     };
   }
 }
@@ -21,5 +27,8 @@ declare module "next-auth/jwt" {
   interface JWT {
     id: string;
     role: Role;
+    isMasterAdmin: boolean;
+    adminAccess: boolean;
+    permissions: string[];
   }
 }

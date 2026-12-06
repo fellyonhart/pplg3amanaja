@@ -11,7 +11,8 @@ export type AdminFieldType =
   | "date"
   | "email"
   | "url"
-  | "password";
+  | "password"
+  | "permissions";
 
 export interface AdminFieldOption {
   value: string;
@@ -161,24 +162,43 @@ export const ADMIN_RESOURCES: AdminResource[] = [
     slug: "akun",
     label: "Akun",
     singular: "akun",
-    description: "Akun yang bisa login. Hanya ADMIN yang bisa membuka dashboard ini.",
+    description: "Akun login dan hak akses admin per bagian. Pengaturan hak akses hanya tersedia untuk admin utama.",
     fields: [
       { key: "name", label: "Nama", type: "text", required: true, listed: true },
       { key: "email", label: "Email", type: "email", required: true, listed: true },
-      {
-        key: "role",
-        label: "Peran",
-        type: "select",
-        required: true,
-        defaultValue: "SISWA",
-        listed: true,
-        options: [
-          { value: "ADMIN", label: "Admin" },
-          { value: "GURU", label: "Guru" },
-          { value: "SISWA", label: "Siswa" },
-        ],
-      },
-      { key: "password", label: "Password", type: "password", help: "Minimal 6 karakter. Saat mengubah akun, kosongkan kalau tidak ingin mengganti." },
+       {
+         key: "role",
+         label: "Peran",
+         type: "select",
+         required: true,
+         defaultValue: "SISWA",
+         listed: true,
+         options: [
+           { value: "ADMIN", label: "Admin" },
+           { value: "GURU", label: "Guru" },
+           { value: "SISWA", label: "Siswa" },
+         ],
+       },
+       {
+         key: "adminAccess",
+         label: "Akses Admin",
+         type: "select",
+         defaultValue: "false",
+         listed: true,
+         options: [
+           { value: "false", label: "Tidak" },
+           { value: "true", label: "Ya" },
+         ],
+         help: "Aktifkan akses, lalu pilih bagian yang boleh dikelola.",
+       },
+       {
+         key: "permissions",
+         label: "Bagian yang dapat dikelola",
+         type: "permissions",
+         listed: true,
+         help: "Setiap bagian yang dipilih memberi akses lihat, tambah, ubah, dan hapus.",
+       },
+       { key: "password", label: "Password", type: "password", help: "Minimal 6 karakter. Saat mengubah akun, kosongkan kalau tidak ingin mengganti." },
     ],
   },
 ];
