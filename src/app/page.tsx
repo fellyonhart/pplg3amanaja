@@ -37,7 +37,7 @@ export default function HomePage() {
           Semua informasi kelas, dalam satu tempat
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-text-secondary">
-          Lihat jadwal, tugas, kelompok, karya, dan galeri kelas PPLG X-3. Tidak perlu login.
+          Lihat jadwal, tugas, kelompok, karya, dan galeri kelas PPLG X-3.
         </p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Link
