@@ -2,6 +2,28 @@
 
 Entri terbaru di paling atas.
 
+## [2026-12-06 21:27] — Selaraskan README dengan kondisi project
+
+**Permintaan user:** Memastikan README sesuai sebelum push dan deployment.
+
+**Perubahan:**
+- Diubah: `README.md` — betulkan versi minimum Node.js dan klaim library form; sesuaikan fitur, akses publik/admin, rute, database PostgreSQL, dan perintah npm dengan implementasi; hapus tabel kredensial demo; tambahkan peringatan agar seed dan push skema hanya dijalankan pada database development.
+- Diubah: `CHANGELOG.md` — catatan audit dan koreksi dokumentasi ini.
+
+**Alasan teknis:** README sebelumnya memuat klaim dependency dan versi Node yang tidak sesuai, matriks role akses yang keliru, path middleware yang salah, serta kredensial seed yang sebaiknya tidak dipublikasikan.
+
+**Verifikasi:**
+- Build: ⚠️ tidak dijalankan ulang karena perubahan dokumentasi saja; `npx next build` sebelumnya lolos pada source yang sama.
+- Lint: ⚠️ tidak dijalankan ulang karena perubahan dokumentasi saja.
+- Test: ⚠️ tidak ada test runner otomatis di `package.json`.
+- Uji manual: audit file dan implementasi; Node minimum dicocokkan dengan `next/package.json`, dependency form dengan `package.json`, dan akses data siswa dengan endpoint aktual.
+- README gate: ✅ `check_readme.py --strict --json` tanpa error atau warning.
+- Cek efisiensi: dokumentasi saja; tidak ada dependency atau perubahan data.
+
+**Dampak/risiko:** Tabel kredensial demo dihapus dari README. Tidak ada perubahan data Supabase.
+
+**Belum terverifikasi / tindak lanjut:** Status akun seed di production belum diketahui; jangan buka akses publik atau deploy sebelum password akun awal dipastikan sudah dirotasi/dinonaktifkan. Kredensial seed masih berada di source/history yang sudah ada.
+
 ## [2026-12-06 21:10] — Perbaiki deteksi admin utama
 
 **Permintaan user:** Memeriksa mengapa akun admin utama tidak mendapat seluruh akses di `/admin`.

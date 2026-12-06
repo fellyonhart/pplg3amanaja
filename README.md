@@ -2,6 +2,14 @@
 
 Portal Kelas PPLG X-3 - Aplikasi manajemen kelas untuk program keahlian Pengembangan Perangkat Lunak dan Gim.
 
+## Instalasi singkat
+
+```bash
+npm install
+```
+
+Konfigurasikan `.env` sebelum menjalankan aplikasi; lihat langkah di [Persiapan](#persiapan).
+
 ## Teknologi
 
 - **Framework**: Next.js 16 (App Router)
@@ -11,7 +19,7 @@ Portal Kelas PPLG X-3 - Aplikasi manajemen kelas untuk program keahlian Pengemba
 - **Authentication**: NextAuth.js (Credentials Provider)
 - **Animations**: GSAP
 - **Icons**: Lucide React
-- **Forms**: React Hook Form ready (Zod validation)
+- **Forms**: Validasi data admin dilakukan di server
 
 ## Fitur Utama
 
@@ -19,25 +27,26 @@ Portal Kelas PPLG X-3 - Aplikasi manajemen kelas untuk program keahlian Pengemba
 2. **Tentang Kelas** - Profil, visi, misi, program PPLG
 3. **Struktur Kelas** - Pengurus kelas (Ketua, Wakil, Sekretaris, Bendahara, dll)
 4. **Galeri Kegiatan** - Grid responsif dengan lightbox modal
-5. **Data Siswa** - Tabel pencarian & filter (NIS, nama, gender, kontak)
+5. **Data Siswa** - Daftar siswa dan filter gender; data pribadi hanya tersedia bagi admin
 6. **Jadwal Pelajaran** - Tampilan mingguan & tabel lengkap
 7. **Tugas Kelompok** - Status (Selesai/Proses/Belum), deadline, detail per kelompok
 8. **Karya Siswa** - Showcase proyek dengan link GitHub & demo
-9. **Infaq Kelas** - Pencatatan transaksi, total saldo, ekspor
+9. **Infaq Kelas** - Pencatatan transaksi dan total saldo; ekspor CSV tersedia di dashboard admin
+10. **Dashboard Admin** - Kelola data kelas; hak CRUD akun delegasi dibatasi per modul
 
 ## Persiapan
 
 ### Prasyarat
-- Node.js 18+
+- Node.js 20.9 atau lebih baru
 - PostgreSQL 14+
-- npm / pnpm / yarn
+- npm
 
 ### Instalasi
 
 ```bash
 # Clone & install dependencies
 cd pplgx3-portal
-npm install
+npm ci
 
 # Setup environment variables
 cp .env.example .env
@@ -56,6 +65,8 @@ npm run db:seed
 npm run dev
 ```
 
+Jalankan `prisma:push` dan `db:seed` hanya pada database development yang sudah dicadangkan; jangan gunakan keduanya pada database production tanpa rencana perubahan dan backup.
+
 ### Environment Variables
 
 ```env
@@ -67,13 +78,9 @@ NEXTAUTH_SECRET="your-super-secret-key-min-32-chars-change-in-production"
 NEXTAUTH_URL="http://localhost:3000"
 ```
 
-## Akun Demo
+## Akun Awal
 
-Setelah menjalankan `npm run db:seed`:
-
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@pplgx3.local | password123 |
+Seed dapat membuat akun awal untuk development. Atur kredensial yang unik dan ganti password sebelum aplikasi dibuka untuk pengguna; jangan gunakan kredensial seed sebagai akun production.
 
 ## Scripts
 
@@ -88,6 +95,8 @@ npm run prisma:studio    # Prisma Studio GUI
 npm run db:seed          # Seed database
 ```
 
+Belum ada test runner otomatis yang didefinisikan di `package.json`.
+
 ## Struktur Proyek
 
 ```
@@ -95,6 +104,7 @@ src/
 ├── app/
 │   ├── api/
 │   │   ├── auth/[...nextauth]/    # NextAuth config
+│   │   ├── admin/[resource]/      # Admin CRUD API
 │   │   ├── dashboard/             # Dashboard stats API
 │   │   ├── gallery/               # Gallery items API
 │   │   ├── infaq/                 # Infaq records API
@@ -103,18 +113,21 @@ src/
 │   │   ├── students/              # Students API
 │   │   └── tasks/                 # Group tasks API
 │   ├── dashboard/                 # Dashboard page
+│   ├── admin/                     # Admin dashboard
 │   ├── galeri/                    # Gallery page
 │   ├── infaq/                     # Infaq page
 │   ├── jadwal/                    # Schedule page
 │   ├── karya/                     # Student projects page
 │   ├── login/                     # Login page
+│   ├── kelompok-bertiga/          # Pembagian kelompok
 │   ├── siswa/                     # Students page
 │   ├── struktur/                  # Class structure page
 │   ├── tugas-kelompok/            # Group tasks page
 │   ├── tentang/                   # About page
 │   ├── layout.tsx                 # Root layout
 │   ├── page.tsx                   # Landing page
-│   └── middleware.ts              # Auth middleware
+│   └── ...
+├── middleware.ts                  # Auth middleware
 ├── components/
 │   ├── layout/
 │   │   ├── AppLayout.tsx          # Main app layout
@@ -163,7 +176,7 @@ Seed data utama (siswa, kelompok, jadwal 2026-2027) disimpan di `prisma/data/`.
 
 - **Supabase** (PostgreSQL)
 - **Neon** (PostgreSQL)
-- **Railway** (MySQL or PostgreSQL)
+- **Railway** (PostgreSQL)
 
 ### Build Configuration
 
@@ -172,19 +185,13 @@ Seed data utama (siswa, kelompok, jadwal 2026-2027) disimpan di `prisma/data/`.
 - `partialPrefetching: false`
 - Turbopack dengan Tailwind CSS
 
-## Role-Based Access
+## Akses
 
-| Route | Admin | Guru | Siswa |
-|-------|-------|------|-------|
-| /dashboard | ✅ | ✅ | ✅ |
-| /galeri | ✅ | ✅ | ✅ |
-| /tentang | ✅ | ✅ | ✅ |
-| /struktur | ✅ | ❌ | ❌ |
-| /siswa | ✅ | ❌ | ❌ |
-| /jadwal | ✅ | ✅ | ✅ |
-| /tugas-kelompok | ✅ | ✅ | ✅ |
-| /karya | ✅ | ✅ | ✅ |
-| /infaq | ✅ | ❌ | ❌ |
+| Area | Aturan akses |
+|------|--------------|
+| Halaman publik | Dapat dibuka tanpa login; data pribadi siswa tidak dikirim kepada pengunjung. |
+| Dashboard admin (`/admin`) | Memerlukan login dan izin admin; admin utama mendapat akses penuh, akun delegasi hanya ke modul yang diberikan. |
+| Pengelolaan akun (`/admin?tab=akun`) | Khusus admin utama. |
 
 ## Aksesibilitas
 
