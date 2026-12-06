@@ -1,0 +1,52 @@
+{
+  "kelompok": [
+    {
+      "nomor": 1,
+      "anggota": ["Bustan Ibadir Rahman", "Muhammad Rezky Alfiansyah", "Ahmad Farhan"]
+    },
+    {
+      "nomor": 2,
+      "anggota": ["Syarah Azzahra", "M. Dzakwan Nur Aqli", "Fathan Lavechia Maulana"]
+    },
+    {
+      "nomor": 3,
+      "anggota": ["Nizam Fathurahman Al Fatih", "Fitra Pradipta", "Trian Emilio Izani"]
+    },
+    {
+      "nomor": 4,
+      "anggota": ["Muhammad Azka Nazhir Ramadhan", "Zalva Nursyahla", "Fadhly Muhamad Akhdan"]
+    },
+    {
+      "nomor": 5,
+      "anggota": ["Nafian Daffa Aditama", "Rafa Reisya Rizky", "Qayzan Radhitya Natsir"]
+    },
+    {
+      "nomor": 6,
+      "anggota": ["Sayna Cardova Normansyah", "Muhammad Yagsya Khoirul Sapaat", "Ridho Oktapia Rahman"]
+    },
+    {
+      "nomor": 7,
+      "anggota": ["Saffa Nashwa Zahira", "Muhammad Dzulfadhli", "Muhammad Hudzaifah Amrizal"]
+    },
+    {
+      "nomor": 8,
+      "anggota": ["Muhamad Frasya Raffadila", "Zahwa Alfatia Rahayu", "Kian Iqbal Nasution"]
+    },
+    {
+      "nomor": 9,
+      "anggota": ["Desvara Kamandaka", "Zafeer Syemil Balahmar", "Siti Hazhira Putri"]
+    },
+    {
+      "nomor": 10,
+      "anggota": ["Siti Oktaryane Nooranti", "Utari Tirta Soeyatna", "Muhammad Raffi Nuril Alvian"]
+    },
+    {
+      "nomor": 11,
+      "anggota": ["Zaskia Ardina Putri Setiawan", "Arafa Malique Rihardian", "Muhammad Fariz Haidar Komarudin"]
+    },
+    {
+      "nomor": 12,
+      "anggota": ["Raysha Putri Kirana", "Muhamad Dzakwaan Fawwaaz", "Muhamad Reysal Alfauzan"]
+    }
+  ]
+}

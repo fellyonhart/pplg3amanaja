@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  GURU
+  SISWA
+}
+
+enum Gender {
+  L
+  P
+}
+
+enum TaskStatus {
+  SELESAI
+  BELUM
+  PROSES
+}
+
+enum ScheduleTerm {
+  GANJIL
+  GENAP
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(SISWA)
+  createdAt    DateTime @default(now())
+  student      Student?
+}
+
+model Student {
+  id      String        @id @default(cuid())
+  nis     String        @unique
+  absen   Int?          @unique
+  name    String
+  gender  Gender?
+  phone   String?
+  email   String?
+  userId  String?       @unique
+  user    User?         @relation(fields: [userId], references: [id])
+  groupId String?
+  group   StudentGroup? @relation(fields: [groupId], references: [id])
+  tasks   GroupTask[]   @relation("StudentTasks")
+}
+
+model StudentGroup {
+  id       String    @id @default(cuid())
+  number   Int       @unique
+  students Student[]
+}
+
+model Schedule {
+  id           String       @id @default(cuid())
+  academicYear String       @default("2024-2025")
+  term         ScheduleTerm @default(GANJIL)
+  day          String
+  subject      String
+  room         String?
+  teacher      String?
+  startTime    String
+  endTime      String
+
+  @@unique([academicYear, term, day, startTime])
+}
+
+model GroupTask {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  deadline    DateTime
+  status      TaskStatus @default(BELUM)
+  groupName   String
+  students    Student[]  @relation("StudentTasks")
+}
+
+model GalleryItem {
+  id          String   @id @default(cuid())
+  title       String
+  imageUrl    String
+  description String?
+  createdAt   DateTime @default(now())
+}
+
+model Karya {
+  id          String  @id @default(cuid())
+  title       String
+  description String?
+  imageUrl    String
+  author      String
+  link        String?
+}
+
+model Infaq {
+  id     String   @id @default(cuid())
+  name   String
+  amount Int
+  date   DateTime
+  note   String?
+}
