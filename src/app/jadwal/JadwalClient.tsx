@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent } from "@/components/ui/Card";
 import { AdminLink } from "@/components/ui/AdminLink";
-import { Calendar, Clock, User, BookOpen, Loader2, MapPin, CalendarDays } from "lucide-react";
+import { Calendar, Clock, User, BookOpen, Loader2, MapPin } from "lucide-react";
 import {
   dayNameFromDate,
-  formatClock,
   getLessonStatus,
   minutesOfDay,
   termFromDate,

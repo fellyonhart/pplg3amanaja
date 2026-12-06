@@ -3,7 +3,7 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardContent } from "@/components/ui/Card";
-import { BookOpen, Target, Award, Users, Code, Globe } from "lucide-react";
+import { Target, Award, Code, Globe } from "lucide-react";
 
 export function TentangClient() {
   const programPPLG = [

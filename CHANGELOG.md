@@ -2,6 +2,93 @@
 
 Entri terbaru di paling atas.
 
+## [2026-12-06 21:10] — Perbaiki deteksi admin utama
+
+**Permintaan user:** Memeriksa mengapa akun admin utama tidak mendapat seluruh akses di `/admin`.
+
+**Perubahan:**
+- Diubah: `src/lib/admin-master.ts` — samakan huruf email admin utama menjadi lowercase agar sesuai dengan email input yang sudah dinormalisasi sebelum dibandingkan.
+- Diubah: `CHANGELOG.md` — catatan temuan dan perbaikan ini.
+
+**Alasan teknis:** `isMasterAdminEmail()` mengubah email akun menjadi lowercase, tetapi konstanta sebelumnya memiliki huruf `K` kapital. Perbandingan selalu gagal sehingga sistem memperlakukan akun admin utama seperti akun delegasi.
+
+**Verifikasi:**
+- Build: ✅ `npx next build`.
+- Lint: ✅ `npm run lint`.
+- Type check: ✅ `npx tsc --noEmit`.
+- Test: ✅ pemeriksaan langsung memastikan alamat yang dikonfigurasi, variasi kapitalisasi, dan spasi dikenali; alamat lain ditolak. Tidak ada test runner project.
+- Uji manual: GET lokal `/admin` tanpa cookie dialihkan ke halaman login; sesi browser user tidak dapat dibaca/diuji langsung dari tool yang tersedia.
+- Cek efisiensi: perubahan satu konstanta; tidak ada query, dependency, atau perubahan data.
+
+**Dampak/risiko:** Sesudah halaman `/admin` dimuat ulang dengan server yang memuat perubahan ini, akun admin utama akan mendapat seluruh bagian termasuk Akun. Tidak ada perubahan data Supabase.
+
+**Belum terverifikasi / tindak lanjut:** Belum mengonfirmasi UI memakai sesi browser user; perlu refresh `/admin` pada browser yang sudah login.
+
+## [2026-12-06 20:59] — Terapkan izin admin per bagian
+
+**Permintaan user:** Admin utama `xfeyadminKlg3@pplg3.local` mengatur bagian dashboard yang boleh dikelola akun Guru/Siswa.
+
+**Perubahan:**
+- Ditambah: `src/lib/admin-access.ts` — aturan akses per resource dan daftar resource yang dapat didelegasikan; tab Akun tidak dapat didelegasikan.
+- Ditambah: `src/lib/admin-master.ts` — identifikasi admin utama di server.
+- Diubah: `src/app/admin/page.tsx`, `src/app/admin/AdminClient.tsx` — tampilkan hanya bagian yang diizinkan dan sediakan pilihan bagian pada form Akun khusus admin utama.
+- Diubah: `src/app/api/admin/[resource]/route.ts`, `src/app/api/admin/[resource]/[id]/route.ts`, `src/lib/auth.ts` — periksa izin resource untuk setiap operasi API menggunakan izin terbaru dari sesi.
+- Diubah: `src/lib/admin-server.ts`, `src/lib/admin-resources.ts` — validasi daftar izin, cegah grant resource yang tidak dikenal, dan lindungi identitas/hak akses admin utama.
+- Diubah: `src/app/api/auth/[...nextauth]/route.ts`, `src/types/next-auth.d.ts`, `src/middleware.ts` — teruskan status admin utama dan muat ulang hak akses dari akun terbaru; middleware hanya memastikan login, pemeriksaan hak tetap di server.
+- Diubah: `src/components/layout/TopNav.tsx`, `src/app/dashboard/DashboardClient.tsx` — tampilkan tautan admin jika akun memiliki bagian yang diizinkan.
+- Tidak diubah: `prisma/schema.prisma` dan data Supabase; memakai field `adminAccess` dan `permissions` yang sudah tersedia.
+
+**Alasan teknis:** Izin berupa daftar slug modul yang dipilih, dan tiap modul memberi CRUD penuh. Admin utama saja mendapat akses penuh serta dapat mengelola akun/hak akses. Pengecekan UI melengkapi, bukan menggantikan, otorisasi server pada setiap request.
+
+**Verifikasi:**
+- Build: ⚠️ `npm run build` gagal saat `prisma generate` mengganti DLL dengan `EPERM`; `npx next build` berhasil termasuk kompilasi dan TypeScript.
+- Lint: ✅ `npm run lint` tanpa error atau warning.
+- Type check: ✅ `npx tsc --noEmit`.
+- Test: ⚠️ tidak ada script test; pemeriksaan helper izin langsung PASS untuk admin utama, izin terpilih, modul tak terpilih, tab Akun, izin nonaktif, dan resource tak dikenal.
+- Uji manual: browser lokal menampilkan halaman error karena dev server tidak berjalan; tidak ada sesi admin untuk uji interaksi. Tidak ada perubahan data Supabase.
+- Cek efisiensi: pemeriksaan izin memakai slug dan resource yang sudah ada; tidak ada dependency atau query dalam loop. Pembaruan sesi mengambil izin terbaru dari database pada refresh sesi.
+
+**Dampak/risiko:** Pengguna yang mendapat izin bagian Siswa akan dapat mengelola data siswa melalui API admin, termasuk field yang tersedia bagi admin. Admin utama tetap satu-satunya yang dapat membuka tab Akun atau mengatur delegasi.
+
+**Belum terverifikasi / tindak lanjut:** Perlu uji browser dengan akun admin utama dan satu akun delegasi untuk memastikan tampilan tab, pemberian/pencabutan izin, dan respons 403 untuk modul yang tidak diberikan. Build standar masih terkendala penggantian DLL Prisma (`EPERM`).
+
+## [2026-12-06 20:37] — Bersihkan warning lint import
+
+**Permintaan user:** Memeriksa status project dan memperbaiki error yang ditemukan.
+
+**Perubahan:**
+- Diubah: `src/app/jadwal/JadwalClient.tsx` — hapus import `CalendarDays` dan `formatClock` yang tidak digunakan.
+- Diubah: `src/app/tentang/TentangClient.tsx` — hapus import `BookOpen` dan `Users` yang tidak digunakan.
+- Diubah: `CHANGELOG.md` — catatan pemeriksaan dan perbaikan ini.
+
+**Alasan teknis:** Pemeriksaan awal menunjukkan empat warning `no-unused-vars` dari import tersebut; tidak mengubah perilaku halaman.
+
+**Verifikasi:**
+- Build: ✅ `npm run build` (Prisma generate dan Next.js build sukses).
+- Lint: ✅ `npm run lint` tanpa error atau warning ESLint.
+- Type check: ✅ `npx tsc --noEmit`.
+- Test: ⚠️ tidak ada script test di `package.json`.
+- Uji manual: route localhost tidak dapat diuji karena dev server tidak berjalan; build berhasil menghasilkan seluruh route.
+- Cek efisiensi: hanya menghapus import yang tidak terpakai; tanpa dependency atau query tambahan.
+
+**Dampak/risiko:** Tidak ada perubahan data Supabase.
+
+**Belum terverifikasi / tindak lanjut:** Build menampilkan warning Next.js tentang konvensi `middleware` yang deprecated dan `package-lock.json` di direktori induk yang diabaikan Turbopack. Keduanya tidak diubah karena bukan error runtime dan di luar perbaikan lint.
+
+## [2026-12-06 19:30] — Akses admin untuk guru/siswa
+
+**Permintaan user:** Admin dapat mengatur akses admin per akun guru/siswa.
+
+**Perubahan:**
+- Diubah: `prisma/schema.prisma` — tambah field `adminAccess` (Boolean) dan `permissions` (String[]) pada model User.
+- Diubah: `src/app/api/auth/[...nextauth]/route.ts`, `src/types/next-auth.d.ts` — teruskan `adminAccess` dan `permissions` ke JWT/session.
+- Diubah: `src/middleware.ts`, `src/lib/auth.ts` — izinkan akses `/admin` jika role ADMIN atau `adminAccess` true.
+- Diubah: `src/lib/admin-resources.ts`, `src/lib/admin-server.ts` — tambah field "Akses Admin" pada resource Akun (toggle Ya/Tidak).
+
+**Verifikasi:**
+- DB: ✅ `npx prisma db push` (schema sync).
+- Type check: ✅ `npx tsc --noEmit`.
+
 ## [2026-12-06 19:06] — Batasi ekspor CSV ke Dashboard Admin
 
 **Permintaan user:** Menghapus ekspor CSV dari halaman selain Dashboard Admin.
