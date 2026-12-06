@@ -9,34 +9,15 @@ export function TentangClient() {
   const programPPLG = [
     {
       title: "Pemrograman Dasar",
-      desc: "Algoritma, struktur data, logika pemrograman dengan Python, JavaScript, dan C++",
+      desc: "Algoritma, struktur data, logika pemrograman dengan Python, JavaScript",
       icon: Code,
     },
     {
       title: "Pemrograman Web",
-      desc: "HTML, CSS, JavaScript, React, Next.js, Node.js, database, dan deployment",
+      desc: "HTML, CSS, JavaScript,  dan deployment",
       icon: Globe,
     },
-    {
-      title: "Basis Data",
-      desc: "Desain database, SQL, MySQL, PostgreSQL, normalisasi, dan optimasi query",
-      icon: BookOpen,
-    },
-    {
-      title: "Jaringan Komputer",
-      desc: "Konfigurasi router, switch, IP addressing, keamanan jaringan, dan troubleshooting",
-      icon: Users,
-    },
-    {
-      title: "Sistem Operasi & Server",
-      desc: "Linux (Ubuntu/CentOS), web server (Nginx/Apache), container (Docker), CI/CD",
-      icon: Target,
-    },
-    {
-      title: "Proyek Akhir & PKL",
-      desc: "Aplikasi nyata untuk industri, magang di perusahaan teknologi, sertifikasi kompetensi",
-      icon: Award,
-    },
+  
   ];
 
   return (
@@ -54,12 +35,11 @@ export function TentangClient() {
             <div className="prose text-text-secondary space-y-3">
               <p>
                 Kelas <strong>PPLG X-3</strong> (Pengembangan Perangkat Lunak dan Gim) adalah salah satu kelas
-                program keahlian di SMK yang berfokus pada pengembangan software, aplikasi web, mobile,
+                program keahlian di SMK yang berfokus pada pengembangan software yang nanti dikelas 11 akan memilih arah keahlian yang akan di dalami seperti aplikasi web, mobile,
                 dan game development. Kelas ini didampingi oleh guru-guru berpengalaman di bidang TI.
               </p>
               <p>
-                Siswa belajar mulai dari dasar algoritma dan pemrograman, hingga membangun aplikasi
-                full-stack yang siap deploy. Kurikulum disesuaikan dengan kebutuhan industri 4.0.
+
               </p>
               <p>
                 Kelas ini memiliki 36 siswa aktif yang terbagi dalam beberapa tim project untuk
@@ -78,8 +58,7 @@ export function TentangClient() {
                 Visi
               </h3>
               <p className="text-text-secondary">
-                Menjadi kelas unggulan dalam menghasilkan lulusan kompeten di bidang pengembangan
-                perangkat lunak dan gim, berkarakter, dan siap bersaing di era digital.
+                Menjadi kelas unggulan dalam pengembangan perangkat lunak dan gim, menghasilkan lulusan yang kompeten, kreatif, dan siap menghadapi tantangan industri teknologi.
               </p>
             </CardContent>
           </Card>
@@ -92,7 +71,6 @@ export function TentangClient() {
               </h3>
               <ul className="space-y-2 text-text-secondary">
                 <li className="flex items-center gap-2">🎯 Menyelenggarakan pembelajaran berbasis proyek (Project-Based Learning)</li>
-                <li className="flex items-center gap-2">🤝 Membangun kerjasama dengan industri (DUDI) untuk PKL dan lowongan kerja</li>
                 <li className="flex items-center gap-2">🏆 Mengembangkan bakat siswa melalui lomba pemrograman dan hackathon</li>
                 <li className="flex items-center gap-2">📚 Menguatkan literasi digital dan soft skill (komunikasi, tim, problem solving)</li>
                 <li className="flex items-center gap-2">💡 Menciptakan inovasi teknologi yang bermanfaat bagi masyarakat</li>
