@@ -41,7 +41,7 @@ export function TentangClient() {
 
   return (
     <AppLayout>
-      <div className="space-y-6 max-w-4xl">
+      <div className="mx-auto max-w-3xl space-y-6">
         <PageHeader
           title="Tentang Kelas PPLG X-3"
           description="Profil, visi, misi, dan program keahlian Pengembangan Perangkat Lunak dan Gim"

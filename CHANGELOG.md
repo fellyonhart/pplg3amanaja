@@ -2,6 +2,141 @@
 
 Entri terbaru di paling atas.
 
+## [2026-12-06 18:30] — Pusatkan konten halaman Tentang
+
+**Permintaan user:** Memusatkan isi halaman `/tentang`.
+
+**Perubahan:**
+- Diubah: `src/app/tentang/TentangClient.tsx` — wadah konten memakai `mx-auto max-w-3xl` agar terpusat pada lebar layar yang diuji; teks dalam kartu tetap rata kiri.
+- Diubah: `CHANGELOG.md` — catatan perubahan ini.
+
+**Alasan teknis:** Pada viewport yang diuji, `max-w-4xl` lebih lebar daripada ruang konten sehingga `mx-auto` saja tidak terlihat memusatkan wadah. `max-w-3xl` membuat lebar wadah 768 px dan margin kiri/kanan seimbang.
+
+**Verifikasi:**
+- Build: ✅ `npx next build` berhasil. ⚠️ `npm run build` gagal pada pemeriksaan awal karena Prisma `EPERM` mengganti DLL; build langsung Next.js berhasil.
+- Lint: ✅ `npm run lint` exit 0; terdapat 2 warning unused import pada `src/app/jadwal/JadwalClient.tsx` (file lain yang sudah berubah).
+- Type check: ✅ `npx tsc --noEmit` exit 0 pada pemeriksaan terakhir.
+- Test: ⚠️ tidak ada test runner.
+- Uji manual: browser `http://localhost:3000/tentang` menampilkan konten terpusat; ukuran wadah 768 px dengan posisi kiri 46,4 px di area induk 860,8 px.
+- Cek efisiensi: hanya mengubah utilitas layout; tidak ada query atau dependency baru. `git diff --check` menemukan trailing whitespace di `src/app/jadwal/JadwalClient.tsx`, tidak diubah karena di luar tugas.
+
+**Dampak/risiko:** Tidak ada perubahan data Supabase.
+
+**Belum terverifikasi / tindak lanjut:** Tidak ada untuk perubahan halaman Tentang.
+
+## [2026-12-06 18:18] — Hapus badge minggu dari info atas jadwal
+
+**Permintaan user:** Menghapus label “Minggu Ganjil/Genap” yang masih tampil di baris informasi atas jadwal, sesuai tangkapan layar.
+
+**Perubahan:**
+- Diubah: `src/app/jadwal/JadwalClient.tsx` — badge minggu di baris informasi atas dihapus; tombol pilihan minggu dan label minggu pada kartu jadwal tetap dipertahankan.
+- Diubah: `CHANGELOG.md` — catatan perubahan ini.
+
+**Alasan teknis:** Menghapus hanya badge yang ditunjukkan user tanpa mengubah pilihan minggu atau informasi pada kartu jadwal.
+
+**Verifikasi:**
+- Build: ✅ `npx next build`; `npm run build` tidak dijalankan pada putaran ini (sebelumnya Prisma generate gagal dengan `EPERM`).
+- Lint: ✅ `npm run lint`
+- Type check: ✅ `npx tsc --noEmit`
+- Test: ⚠️ tidak ada test runner.
+- Uji manual: pencarian memastikan badge minggu dari baris info atas tidak ada, sedangkan label tombol pilihan minggu tetap ada.
+- Cek efisiensi: hanya satu badge dihapus; tanpa query atau dependency baru.
+
+**Dampak/risiko:** Tidak ada perubahan data Supabase.
+
+**Belum terverifikasi / tindak lanjut:** Tampilan visual di browser belum diperiksa.
+
+## [2026-12-06 18:09] — Hapus teks bantuan minggu aktif di jadwal
+
+**Permintaan user:** Menghapus hanya teks yang menjelaskan bahwa minggu aktif mengikuti minggu ini.
+
+**Perubahan:**
+- Diubah: `src/app/jadwal/JadwalClient.tsx` — paragraf teks bantuan minggu aktif dihapus; tombol Ganjil/Genap tetap dipertahankan.
+- Diubah: `CHANGELOG.md` — catatan perubahan ini.
+
+**Alasan teknis:** Menghapus hanya teks yang diminta tanpa mengubah perilaku pemilihan minggu.
+
+**Verifikasi:**
+- Build: ⚠️ `npm run build` gagal di `prisma generate` karena Windows `EPERM` saat mengganti DLL Prisma; `npx next build` berhasil, kompilasi dan semua halaman selesai.
+- Lint: ✅ `npm run lint`
+- Type check: ✅ `npx tsc --noEmit` dan tahap TypeScript pada build Next.js
+- Test: ⚠️ tidak ada test runner
+- Uji manual: pencarian pada `JadwalClient.tsx` memastikan teks “aktif otomatis mengikuti minggu ini” dan “Menentukan minggu aktif…” sudah tidak ada.
+- Cek efisiensi: hanya menghapus satu paragraf; tidak ada perubahan query atau dependency.
+
+**Dampak/risiko:** Tidak ada perubahan data Supabase.
+
+**Belum terverifikasi / tindak lanjut:** Tampilan visual di browser belum diperiksa.
+
+## [2026-12-06 17:58] — Jadwal: minggu ganjil/genap otomatis ikut minggu berjalan
+
+**Permintaan user:** "besok minggu genap jadi jadwal yang aktif minggu genap aja, minggu ganjil mati begitu juga sebaliknya" — tab minggu harus mengikuti minggu berjalan; minggu yang tidak aktif dimatikan.
+
+**Perubahan:**
+- Ditambah: `src/lib/jadwal-status.ts` — `isoWeekNumber(date)` (nomor minggu ISO, Kamis-based) dan `termFromDate(date)` -> `"GANJIL" | "GENAP"` berdasarkan paritas nomor minggu.
+- Diubah: `src/app/jadwal/JadwalClient.tsx` — state `term` manual dihapus; `term` kini diturunkan dari `now` (`termFromDate`), jadi otomatis berganti saat minggu berganti. Fetch jadwal menunggu `term` terisi (tidak pernah fetch term salah). Tab "Minggu Ganjil/Genap" yang tidak aktif jadi `disabled` (abu, opacity 50, `cursor-not-allowed`, tooltip penjelasan) — tinggal satu yang bisa diklik. Label header dan kartu jadi tahan-`null` ("Memuat minggu…"). Teks bantu: "Minggu Genap aktif otomatis mengikuti minggu ini".
+
+**Alasan teknis:** Paritas ISO week dipilih karena cocok dengan hitungan minggu sekolah dan sudah diverifikasi: 6 Des 2026 = minggu 49 (Ganjil), 7 Des = minggu 50 (Genap) — persis klaim user "besok minggu genap". Flip berikutnya 14 Des 2026 (Ganjil). Alternatif yang dipertimbangkan: state manual + auto-switch (ditolak karena user minta minggu lain "mati"), basis Senin-based week counter (ISO sudah benar sejak awal, tidak perlu tanggal referensi).
+
+**Verifikasi:**
+- Build: ✅ `npm run build` exit 0 — sempat gagal 2× `EPERM` rename DLL Prisma karena dev server lama memegang file; dev server dihentikan lalu build sukses
+- Lint: ✅ `npm run lint` exit 0
+- Type check: ✅ `npx tsc --noEmit` exit 0
+- Test: ⚠️ tidak ada test runner; 8 kasus `termFromDate`/`isoWeekNumber` (6 Des 2026–11 Jan 2027, termasuk batas tahun 2027 minggu 1) dijalankan terhadap file asli — semua PASS
+- Uji manual: GET `/jadwal` 200 (SSR memuat "Memuat minggu…" + kedua tab, keduanya `disabled` sampai mount), GET `/`, `/struktur`, `/tentang`, `/galeri`, `/siswa`, `/infaq` semua 200 (regresi bersih); API `?term=GANJIL` dan `?term=GENAP` masing-masing 79 baris (data kedua term ada)
+- Cek efisiensi: fetch jadwal tetap 1× per mount (term langsung benar sejak `now` terisi); tidak ada dependency baru
+
+**Dampak/risiko:** Tidak ada perubahan data Supabase. Belum commit & belum deploy.
+
+**Belum terverifikasi / tindak lanjut:** (1) perilaku client setelah mount (tab non-aktif benar-benar disabled, fetch memakai GENAP hari ini) — butuh browser; tool Playwright menunggu `/reload`; (2) tampilan visual; (3) commit + deploy menunggu instruksi user.
+
+## [2026-12-06 17:42] — Struktur terpusat (wali kelas di atas), jadwal real-time, nav gaya newmrkt
+
+**Permintaan user:** (1) halaman struktur di-center dengan wali kelas + foto di paling atas lalu ketua & wakil lalu sekretaris; (2) jadwal menampilkan status real-time — notif pelajaran sedang berlangsung, yang sudah lewat dicoret + teks "Jam pelajaran telah selesai", yang akan datang tidak diubah; (3) nav diubah seperti newmrkt.com (keputusan user: panel menu toggle, auto hari ini + status real-time, foto wali kelas placeholder dulu).
+
+**Perubahan:**
+- Diubah: `src/app/struktur/StrukturClient.tsx` — layout jadi terpusat (max-w-5xl, mx-auto): kartu Wali Kelas "Bu Duma" (avatar placeholder `UserRound`, foto menyusul) di paling atas, diikuti grid 2 kolom Ketua + Wakil, lalu grid 2 kolom 2 Sekretaris, lalu kartu tugas umum. Pemisah "Tugas Umum Pengurus" tetap.
+- Ditambah: `src/lib/jadwal-status.ts` — logika status pelajaran murni (`getLessonStatus`, `toMinutes`, `minutesOfDay`, `dayNameFromDate`, `formatClock`) terpisah dari UI supaya bisa diuji.
+- Diubah: `src/app/jadwal/JadwalClient.tsx` — jam + tanggal real-time (tick tiap detik, state `now` null sampai mount anti-hydration); tab hari otomatis ikut hari ini (Sen-Jum) via derive (`selectedDay` null = auto); banner notif hijau "Sedang berlangsung: <mapel>" dengan titik pulse saat jam pelajaran berjalan; kartu pelajaran selesai jadi redup + judul dicoret + teks "Jam pelajaran telah selesai"; pelajaran berlangsung dapat border hijau + badge; status hanya dihitung saat tab = hari ini.
+- Diubah: `src/components/layout/TopNav.tsx` — nav digaya newmrkt.com: jam live monospace di header, tombol "Menu" membuka panel dropdown vertikal (baris `font-mono uppercase` dengan simbol ↗, hover/aktif merah `bg-red-600`), overlay gelap di belakang panel, tutup via klik link / Escape / overlay. Menutup panel pindah halaman pakai `onClick` link (bukan effect, patuh rule lint `react-hooks/set-state-in-effect`).
+
+**Alasan teknis:** Logika waktu dipisah ke `jadwal-status.ts` karena aturan project melarang Prisma/logika di client dan agar bisa diuji tanpa render. Derive `selectedDay ?? hariIni` menggantikan `useEffect(setState)` karena lint React 19 melarang setState sinkron di effect. Gaya nav mengikuti CSS referensi newmrkt (monospace uppercase, hover merah, panel toggle) tapi memakai token warna project agar tetap gelap/terang konsisten.
+
+**Verifikasi:**
+- Build: ✅ `npm run build` exit 0 (14 halaman, tanpa error baru)
+- Lint: ✅ `npm run lint` exit 0 (2 error awal `react-hooks/set-state-in-effect` diperbaiki)
+- Type check: ✅ `npx tsc --noEmit` exit 0
+- Test: ⚠️ tidak ada test runner; logika waktu diuji manual dengan mengompilasi `jadwal-status.ts` asli lalu 10 kasus (batas 06:59/07:00/07:44/07:45/23:59, `dayNameFromDate` 4 hari) — semua PASS
+- Uji manual: GET `/`, `/jadwal`, `/struktur`, `/tentang`, `/galeri` di dev server → semua 200; `/struktur` memuat "Bu Duma" + "Siti Hazhira Putri"; `/jadwal` memuat judul (badge "Sedang berlangsung" hanya muncul di client karena jam real-time, belum terverifikasi visual)
+- Cek efisiensi: jam di TopNav & jadwal pakai interval terpisah per komponen (bukan global store) — diterima karena berbeda halaman; tidak ada query baru, tidak ada dependency baru
+
+**Dampak/risiko:** Tidak ada perubahan data Supabase. Production (`demopplg3.vercel.app`) masih versi lama — perubahan ini belum commit & belum deploy.
+
+**Belum terverifikasi / tindak lanjut:** (1) tampilan visual nav panel & badge jadwal di browser (tool Playwright butuh `/reload`); (2) foto wali kelas — masih placeholder, user akan beri file; (3) commit + deploy menunggu instruksi user; (4) 10 link nav sekarang di panel dropdown, bukan baris horizontal.
+
+## [2026-12-06 17:13] — Hapus 5 kartu pengurus contoh di struktur
+
+**Permintaan user:** Menghapus kartu Bendahara (Dewi Sartika), Ketua Acara (Eko Prasetyo), Ketua Keamanan (Fitri Handayani), Ketua Kebersihan (Gunawan Wibowo), dan Ketua Rohani (Hana Kirana) dari halaman struktur.
+
+**Perubahan:**
+- Diubah: `src/app/struktur/StrukturClient.tsx` — array `pengurus` tinggal 4 entri (Ketua Kelas, Wakil Ketua, 2× Sekretaris); import ikon `Wallet, Megaphone, Calendar, Shield` dihapus karena tidak terpakai lagi
+- Diubah: `CHANGELOG.md` — entri ini
+
+**Alasan teknis:** 5 entri tersebut nama contoh/palsu; user meminta hapus (bukan ganti nama) → kartu dihapus dari array, bukan dikosongkan. Ikon tak terpakai wajib dihapus agar lint (no-unused-vars) lolos.
+
+**Verifikasi:**
+- Build: ✅ `npm run build` exit 0
+- Lint: ✅ `npm run lint` exit 0; `npx tsc --noEmit` exit 0
+- Test: ⚠️ tidak ada test (tidak ada script `test`)
+- Uji manual: dev server → `/struktur` memuat kartu "Ketua Kelas" 1, "Wakil Ketua" 1, "Sekretaris" 2; **0** kemunculan untuk Dewi Sartika, Eko Prasetyo, Fitri Handayani, Gunawan Wibowo, Hana Kirana, dan label Bendahara/Ketua Acara/Ketua Keamanan/Ketua Kebersihan/Ketua Rohani
+- Cek efisiensi: -5 entri array, -4 import ikon; tanpa dependency baru
+
+**Dampak/risiko:** Halaman struktur kini hanya menampilkan 4 pengurus. Bagian "Tugas Umum Pengurus Kelas" (teks generik) tetap ada — tidak disentuh karena di luar permintaan. Perubahan data Supabase: tidak ada.
+
+**Belum terverifikasi / tindak lanjut:**
+- Tampilan visual browser sungguhan (Playwright menunggu `/reload`)
+- Belum di-commit/dideploy (menunggu instruksi user)
+
 ## [2026-12-06 16:58] — Perbaiki Informasi Kelas & pengurus struktur (data asli)
 
 **Permintaan user:** Kartu "Informasi Kelas" tidak sesuai data — Wali Kelas jadi Bu Duma, hapus Ruang Kelas & Jam Pelajaran, jumlah siswa disesuaikan; struktur: ketua absen 13, wakil absen 28 (koreksi user dari "38"), sekretaris dua orang (absen 24 & 11).

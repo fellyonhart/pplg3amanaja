@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/Form";
 import { Badge } from "@/components/ui/Badge";
 import { AdminLink } from "@/components/ui/AdminLink";
 import { useApiList } from "@/lib/use-api-list";
+import { studentRoles } from "@/lib/student-roles";
 import { cn } from "@/lib/utils";
 import type { GenderCode, GenderSource } from "@/lib/gender";
 
@@ -25,11 +26,11 @@ interface Student {
   email?: string | null;
 }
 
-type GenderFilter = "all" | "L" | "P" | "unknown";
+type GenderFilter = "all" | "L" | "P";
 
 function GenderBadge({ student }: { student: Student }) {
   if (!student.genderResolved) {
-    return <Badge variant="outline">Belum terdeteksi</Badge>;
+    return null;
   }
   const isMale = student.genderResolved === "L";
   return (
@@ -91,13 +92,11 @@ export function SiswaClient() {
   const { data: students, isLoading, error } = useApiList<Student>("/api/students");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<GenderFilter>("all");
-
   const counts = useMemo(
     () => ({
       all: students.length,
       L: students.filter((s) => s.genderResolved === "L").length,
       P: students.filter((s) => s.genderResolved === "P").length,
-      unknown: students.filter((s) => s.genderResolved === null).length,
     }),
     [students]
   );
@@ -111,9 +110,7 @@ export function SiswaClient() {
       student.name.toLowerCase().includes(q) ||
       (student.nis ?? "").includes(q) ||
       (student.email ?? "").toLowerCase().includes(q);
-    const matchesGender =
-      filter === "all" ||
-      (filter === "unknown" ? student.genderResolved === null : student.genderResolved === filter);
+    const matchesGender = filter === "all" || student.genderResolved === filter;
     return matchesSearch && matchesGender;
   });
 
@@ -121,9 +118,6 @@ export function SiswaClient() {
     { value: "all", label: "Semua", count: counts.all },
     { value: "L", label: "Laki-laki", count: counts.L },
     { value: "P", label: "Perempuan", count: counts.P },
-    ...(counts.unknown > 0
-      ? [{ value: "unknown" as const, label: "Belum terdeteksi", count: counts.unknown }]
-      : []),
   ];
 
   return (
@@ -135,12 +129,11 @@ export function SiswaClient() {
           action={<AdminLink tab="siswa" label="Kelola siswa" />}
         />
 
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
           {[
             { label: "Total Siswa", value: counts.all, color: "text-primary" },
             { label: "Laki-laki", value: counts.L, color: "text-info" },
             { label: "Perempuan", value: counts.P, color: "text-pink-500" },
-            { label: "Belum terdeteksi", value: counts.unknown, color: "text-text-primary" },
           ].map((item) => (
             <Card key={item.label} variant="bordered" padding="sm">
               <CardContent className="py-2 text-center">
@@ -253,6 +246,17 @@ export function SiswaClient() {
                   <h2 className="mt-5 line-clamp-2 min-h-12 text-lg font-semibold text-text-primary">
                     {student.name}
                   </h2>
+                  {(() => {
+                    const role = studentRoles[student.name];
+                    if (!role) return null;
+                    const RoleIcon = role.icon;
+                    return (
+                      <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary-light px-3 py-1 text-xs font-semibold text-primary">
+                        <RoleIcon size={13} aria-hidden="true" />
+                        {role.label}
+                      </span>
+                    );
+                  })()}
                   <div className="mt-2">
                     <GenderBadge student={student} />
                   </div>
