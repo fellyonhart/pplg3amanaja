@@ -2,6 +2,38 @@
 
 Entri terbaru di paling atas.
 
+## [2026-12-06 16:27] — Isi galeri ke DB (izin user), fix build Vercel, deploy demopplg3
+
+**Permintaan user:** Foto belum muncul di web; deploy ke Vercel dengan nama project `demopplg3`; sembunyikan bagian admin dari tampilan web (hanya user yang bisa akses).
+
+**Perubahan:**
+- Diubah: `package.json` — script `build` menjadi `prisma generate && next build` (fix error build Vercel pertama: Prisma Client outdated karena dependency caching)
+- Diubah: `.gitignore` — **oleh `vercel link`** (otomatis): menambah `.vercel` dan `.env*` (`.env.local` OIDC token yang dibuat Vercel ikut ter-ignore)
+- Diubah: `CHANGELOG.md` — entri ini
+- Di DB live (izin eksplisit user): INSERT 49 baris `GalleryItem` (title = nama file, imageUrl = `/gallery/pplg3/<nama>.webp`); snapshot `backups/galleryitem-before-insert-2026-12-06T09-15-29-032Z.json` (tabel sebelumnya kosong, 0 baris)
+- Di Vercel: project `feylxs-projects/demopplg3` dibuat; env production diisi (DATABASE_URL, DIRECT_URL, NEXTAUTH_SECRET, NEXTAUTH_URL=https://demopplg3.vercel.app) — nilai tidak pernah dicetak
+
+**Alasan teknis:** Build Vercel pertama gagal (`PrismaClientInitializationError` saat collect page data) karena Vercel cache dependency sehingga `prisma generate` postinstall tidak jalan → fix: jalankan `prisma generate` sebagai bagian dari `next build`. Halaman `/galeri` membaca tabel `GalleryItem` → tanpa baris, foto tidak tampil. Sembunyikan admin: tidak perlu kode baru — `TopNav`, `DashboardClient`, `AdminLink` sudah role-gated (`role === "ADMIN"`), middleware menjaga `/admin/*`.
+
+**Verifikasi:**
+- Build: ✅ lokal lulus (prisma generate + next build, semua route ter-generate); build Vercel kedua lulus (`Build Completed in /vercel/output [38s]`)
+- Lint: ⚠️ tidak dijalankan (perubahan = script build + data, bukan kode aplikasi)
+- Test: ⚠️ tidak ada test (tidak ada script `test`)
+- Uji manual produksi (https://demopplg3.vercel.app): `/` 200, `/galeri` 200, `/gallery/pplg3/*.webp` 200 (2 sampel, 276.612 & 1.736.608 byte), `/api/gallery` 200 → **49 item**, `/admin` 307 → `/login?callbackUrl=%2Fadmin` (tanpa sesi), `/api/admin/siswa` 403, `/login` 200
+- Sembunyikan admin: ✅ halaman publik `/`, `/galeri`, `/jadwal` (HTML anonim) → **0** `href="/admin"`, **0** teks tombol "Admin"; API admin tolak 403
+- Cek efisiensi: tanpa dependency baru; 1 fix baris di package.json; insert idempoten (skip jika imageUrl sudah ada)
+
+**Dampak/risiko:**
+- Deploy pertama gagal lalu sukses (deploy kedua = production aktif)
+- `.gitignore` bertambah `.env*` — tidak ada file `.env*` yang ter-track sebelumnya (dicek: `git ls-files .env*` kosong), jadi tidak ada yang disembunyikan dari tracking
+- Folder junk `pplgx1-portal/.next/` (11 file build) muncul di dalam repo — kemungkinan artefak Turbopack/Next 16, belum dihapus (menunggu keputusan user)
+
+**Belum terverifikasi / tindak lanjut:**
+- Tampilan visual foto di browser (halaman galeri render via client-side fetch) — tool Playwright menunggu `/reload`
+- 49 JPG asli (13,75 MB) masih ada di `public/gallery/pplg3/` — menunggu perintah "hapus jpg" user
+- Folder junk `pplgx1-portal/` belum dibersihkan
+- Belum di-commit saat entri ini ditulis (lihat commit sesudahnya)
+
 ## [2026-12-06 16:02] — Pindah foto galeri ke public/gallery/pplg3 + commit batch pertama
 
 **Permintaan user:** Pindahkan gambar ke `public/gallery/pplg3` (keputusan setelah bukti 404), simpan JPG asli sampai commit, lalu commit semua perubahan tertunda.
