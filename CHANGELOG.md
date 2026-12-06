@@ -2,6 +2,30 @@
 
 Entri terbaru di paling atas.
 
+## [2026-12-06 16:35] — Hapus 49 JPG asli + folder junk build
+
+**Permintaan user:** Hapus folder junk `pplgx1-portal/` dan hapus 49 JPG asli (setelah ter-commit, sesuai rencana).
+
+**Perubahan:**
+- Dihapus: `public/gallery/pplg3/*.jpg` — 49 file (13,75 MB); rollback tersedia via commit `e7c4c17`
+- Dihapus: `pplgx1-portal/` — folder junk 11 file artefak `.next/build` (di luar git, tidak pernah ter-track)
+- Diubah: `CHANGELOG.md` — entri ini
+
+**Alasan teknis:** JPG hanya cadangan kompresi — halaman galeri memakai `.webp` (semua baris `GalleryItem` menunjuk `.webp`). Folder junk terbentuk dari artefak build Turbopack/Next 16, bisa digenerate ulang, dan mengotori `git status`.
+
+**Verifikasi:**
+- Build: ⚠️ tidak dijalankan (tidak menyentuh kode — hanya hapus aset + junk)
+- Lint: ⚠️ alasan sama
+- Test: ⚠️ tidak ada test
+- Uji manual: folder `public/gallery/pplg3/` → **49 webp, 0 jpg**; folder junk `pplgx1-portal/` → tidak ada; `git status` → 49 deletion `D` siap di-commit
+- Cek efisiensi: repo turun ±13,75 MB; tidak ada duplikasi aset
+
+**Dampak/risiko:** produksi Vercel masih menyajikan JPG sampai redeploy (dijalankan sesudah commit ini); jika ternyata ada yang butuh JPG, restore dari `e7c4c17`.
+
+**Belum terverifikasi / tindak lanjut:**
+- Redeploy + uji URL produksi (jpg seharusnya 404, webp tetap 200) — dikerjakan setelah commit ini
+- Visual foto di browser via Playwright (menunggu `/reload`)
+
 ## [2026-12-06 16:27] — Isi galeri ke DB (izin user), fix build Vercel, deploy demopplg3
 
 **Permintaan user:** Foto belum muncul di web; deploy ke Vercel dengan nama project `demopplg3`; sembunyikan bagian admin dari tampilan web (hanya user yang bisa akses).
