@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Calendar, Download, Loader2, Search, Wallet } from "lucide-react";
+import { ArrowUpRight, Calendar, Loader2, Search, Wallet } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -23,26 +23,6 @@ const formatCurrency = (amount: number) =>
 
 const formatDate = (value: string) =>
   new Date(value).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-
-function csvCell(value: unknown) {
-  let text = String(value ?? "");
-  if (/^[=+\-@]/.test(text)) text = `'${text}`;
-  return `"${text.replace(/"/g, '""')}"`;
-}
-
-function exportCsv(rows: InfaqRecord[]) {
-  const lines = rows.map((r) => [formatDate(r.date), r.name, r.amount, r.note ?? ""]);
-  const csv = [["Tanggal", "Nama", "Jumlah", "Keterangan"], ...lines]
-    .map((line) => line.map(csvCell).join(","))
-    .join("\n");
-  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "infaq-pplg-x3.csv";
-  link.click();
-  URL.revokeObjectURL(url);
-}
 
 export function InfaqClient() {
   const { data: records, isLoading, error } = useApiList<InfaqRecord>("/api/infaq");
@@ -124,15 +104,6 @@ export function InfaqClient() {
                   aria-label="Cari infaq"
                 />
               </div>
-              <button
-                type="button"
-                onClick={() => exportCsv(filtered)}
-                disabled={filtered.length === 0}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-background disabled:opacity-50"
-              >
-                <Download size={16} />
-                Ekspor CSV
-              </button>
             </div>
 
             <Table

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Download, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Table } from "@/components/ui/Table";
@@ -64,6 +64,44 @@ function formatValue(field: AdminField, value: unknown) {
 function describeRow(resource: AdminResource, row: Row) {
   const key = ["name", "title", "subject", "email"].find((k) => typeof row[k] === "string" && row[k]);
   return key ? `"${String(row[key])}"` : `${resource.singular} ini`;
+}
+
+function csvCell(value: unknown) {
+  let text = String(value ?? "");
+  if (/^[=+\-@]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function exportCsv(rows: Row[], slug: string) {
+  const headers =
+    slug === "siswa"
+      ? ["Absen", "Nama", "Gender", "Kelompok", "NIS", "Telepon", "Email"]
+      : ["Tanggal", "Nama", "Jumlah", "Keterangan"];
+  const lines =
+    slug === "siswa"
+      ? rows.map((row) => [
+          row.absen ?? "",
+          row.name ?? "",
+          row.genderResolved === "L" ? "Laki-laki" : row.genderResolved === "P" ? "Perempuan" : "",
+          row.groupNumber ? `Kelompok ${row.groupNumber}` : "",
+          row.nis ?? "",
+          row.phone ?? "",
+          row.email ?? "",
+        ])
+      : rows.map((row) => [
+          row.date ? new Date(String(row.date)).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "",
+          row.name ?? "",
+          row.amount ?? "",
+          row.note ?? "",
+        ]);
+  const csv = [headers, ...lines].map((line) => line.map(csvCell).join(",")).join("\n");
+  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${slug}-pplg-x3.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function GenderCell({
@@ -357,6 +395,16 @@ export function AdminClient({ initialTab }: { initialTab?: string }) {
                   aria-label="Cari data"
                 />
               </div>
+              {(slug === "siswa" || slug === "infaq") && (
+                <Button
+                  variant="outline"
+                  onClick={() => exportCsv(filtered, slug)}
+                  disabled={filtered.length === 0}
+                >
+                  <Download size={16} />
+                  Ekspor CSV
+                </Button>
+              )}
               <Button onClick={() => openForm(null)}>
                 <Plus size={16} />
                 Tambah {resource.singular}

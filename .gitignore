@@ -43,5 +43,21 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-.vercel
-.env*
+# private / secret files
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets/
+private/
+credentials.json
+service-account*.json
+
+AGENTS.md
+CHANGELODG.md
+opencode.json
+/docs
+/public/gallery

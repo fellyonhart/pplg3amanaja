@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download, Search, UserRound, UsersRound } from "lucide-react";
+import { Search, UserRound, UsersRound } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -63,31 +63,6 @@ function getStudentInitials(name: string) {
     .toUpperCase();
 }
 
-function csvCell(value: unknown) {
-  let text = String(value ?? "");
-  if (/^[=+\-@]/.test(text)) text = `'${text}`;
-  return `"${text.replace(/"/g, '""')}"`;
-}
-
-function exportCsv(rows: Student[], includePrivate: boolean) {
-  const header = ["Absen", "Nama", "Gender", "Kelompok", ...(includePrivate ? ["NIS", "Telepon", "Email"] : [])];
-  const lines = rows.map((s) => [
-    s.absen ?? "",
-    s.name,
-    s.genderResolved === "L" ? "Laki-laki" : s.genderResolved === "P" ? "Perempuan" : "",
-    s.group ? `Kelompok ${s.group.number}` : "",
-    ...(includePrivate ? [s.nis ?? "", s.phone ?? "", s.email ?? ""] : []),
-  ]);
-  const csv = [header, ...lines].map((line) => line.map(csvCell).join(",")).join("\n");
-  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "siswa-pplg-x3.csv";
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 export function SiswaClient() {
   const { data: students, isLoading, error } = useApiList<Student>("/api/students");
   const [search, setSearch] = useState("");
@@ -100,8 +75,6 @@ export function SiswaClient() {
     }),
     [students]
   );
-
-  const showPrivate = students.some((s) => s.nis !== undefined);
 
   const filtered = students.filter((student) => {
     const q = search.trim().toLowerCase();
@@ -184,15 +157,6 @@ export function SiswaClient() {
                     aria-label="Cari siswa"
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => exportCsv(filtered, showPrivate)}
-                  disabled={filtered.length === 0}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-background disabled:opacity-50"
-                >
-                  <Download size={16} />
-                  Ekspor CSV
-                </button>
               </div>
             </div>
 

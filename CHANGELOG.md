@@ -2,6 +2,30 @@
 
 Entri terbaru di paling atas.
 
+## [2026-12-06 19:06] — Batasi ekspor CSV ke Dashboard Admin
+
+**Permintaan user:** Menghapus ekspor CSV dari halaman selain Dashboard Admin.
+
+**Perubahan:**
+- Diubah: `src/app/siswa/SiswaClient.tsx` — tombol dan fungsi ekspor CSV di halaman publik Data Siswa dihapus.
+- Diubah: `src/app/infaq/InfaqClient.tsx` — tombol dan fungsi ekspor CSV di halaman publik Infaq dihapus.
+- Diubah: `src/app/admin/AdminClient.tsx` — ekspor CSV untuk resource Siswa dan Infaq disediakan di Dashboard Admin, mengikuti data hasil filter saat ini.
+- Diubah: `CHANGELOG.md` — catatan perubahan ini.
+
+**Alasan teknis:** CSV berisi data kelas (termasuk data pribadi siswa jika diekspor), jadi aksi ekspor ditempatkan pada dashboard yang akses halamannya dibatasi untuk admin dan menggunakan API admin.
+
+**Verifikasi:**
+- Build: ✅ `npx next build`
+- Lint: ✅ `npm run lint` exit 0; empat warning unused import berasal dari `src/app/jadwal/JadwalClient.tsx` dan `src/app/tentang/TentangClient.tsx`, bukan file perubahan ini.
+- Type check: ✅ `npx tsc --noEmit`
+- Test: ⚠️ tidak ada test runner.
+- Uji manual: GET `/siswa` dan `/infaq` masing-masing 200 dan HTML tidak memuat tombol “Ekspor CSV”; `/admin` mengarahkan pengunjung tanpa sesi ke login. Verifikasi interaksi ekspor sebagai admin belum dilakukan karena tidak ada sesi admin pada browser.
+- Cek efisiensi: ekspor memakai baris yang sudah dimuat dan difilter, tanpa query atau dependency tambahan. Percobaan GET API admin tanpa sesi timeout sehingga respons 403 belum terverifikasi langsung.
+
+**Dampak/risiko:** Ekspor CSV memuat data siswa dan infaq hanya di Dashboard Admin; tidak ada perubahan data Supabase.
+
+**Belum terverifikasi / tindak lanjut:** Uji klik unduh CSV menggunakan sesi admin.
+
 ## [2026-12-06 18:30] — Pusatkan konten halaman Tentang
 
 **Permintaan user:** Memusatkan isi halaman `/tentang`.
